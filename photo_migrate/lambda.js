@@ -66,10 +66,10 @@ exports.handler = async (event) => {
             console.log('TEST: Skipping sheet search with row ' + event.row_match);
             await migrate(event.row_match);
 
-        } else if( event.scan_start_row || process.env.SCAN_START_ROW ) {
+        } else if( process.env.SCAN_START_ROW ) {
 
             // scanning mode: scan sheet to find total number of rows
-            let start_row = parseInt(event.scan_start_row || process.env.SCAN_START_ROW, 10);
+            let start_row = parseInt(process.env.SCAN_START_ROW, 10);
             // find the last row in the sheet
             const data = await google.getSheetData(process.env.GOOGLE_SHEET_ID, process.env.GOOGLE_SHEET_RANGE);
             const end_row = getToday(data).total_rows;
@@ -84,7 +84,7 @@ exports.handler = async (event) => {
             // is 300 (https://developers.google.com/sheets/api/limits)
             const RATE_LIMIT_ROWS = 50
             if( end_row - start_row > RATE_LIMIT_ROWS ) {
-                console.log('SCAN: override start row (' + (event.scan_start_row || process.env.SCAN_START_ROW) + ')');
+                console.log('SCAN: override environment var (' + process.env.SCAN_START_ROW + ')');
                 start_row = end_row - 10;
             }
 
