@@ -72,7 +72,7 @@ exports.handler = async (event) => {
             let start_row = parseInt(process.env.SCAN_START_ROW,10);
             // find the last row in the sheet
             const data = await google.getSheetData(process.env.GOOGLE_SHEET_ID, process.env.GOOGLE_SHEET_RANGE);
-            const end_row = start_row + getToday(data).total_rows - 1;
+            const end_row = getToday(data).total_rows;
             console.dir(getToday(data));
             console.log('start: '+start_row);
             console.log('  end: '+end_row);
