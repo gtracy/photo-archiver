@@ -1,8 +1,3 @@
-// Mock dotenv-json before requiring fetch
-jest.mock('dotenv-json', () => {
-  return jest.fn().mockReturnValue({});
-});
-
 const fetchSheetRow = require('../fetch');
 const Google = require('../google');
 
