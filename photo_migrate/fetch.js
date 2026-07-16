@@ -1,4 +1,3 @@
-const dotenv = require('dotenv-json')();
 const Google = require('./google');
 
 module.exports = async function fetchSheetRow(row) {
