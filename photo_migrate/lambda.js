@@ -16,6 +16,7 @@ const getToday = (data) => {
     //today.setHours(0, 0, 0, 0);
     const centralTime = today.toLocaleString('en-US', { timeZone: 'America/Chicago' });
     const centralDate = new Date(centralTime);
+    centralDate.setHours(0, 0, 0, 0);
     console.log('Today is ' + centralDate.toDateString());
 
     // stash row numbers when we find matching dates
