@@ -8,31 +8,29 @@ const migrate = require('./migrate');
 const fetch = require('./fetch');
 const Google = require('./google');
 
-const getToday = (data) => {
+const getToday = (data, dateOffset = -1) => {
 
-    // find today's date
+    // find target date (defaults to prior day since daily cron runs after midnight)
     const today = new Date();
-    const this_year = today.getFullYear();
-    //today.setHours(0, 0, 0, 0);
     const centralTime = today.toLocaleString('en-US', { timeZone: 'America/Chicago' });
-    const centralDate = new Date(centralTime);
-    centralDate.setHours(0, 0, 0, 0);
-    console.log('Today is ' + centralDate.toDateString());
+    const targetDate = new Date(centralTime);
+    targetDate.setDate(targetDate.getDate() + dateOffset);
+    targetDate.setHours(0, 0, 0, 0);
+    console.log('Target date is ' + targetDate.toDateString());
 
     // stash row numbers when we find matching dates
     let match = 0;
     data.forEach((timestamp, index) => {
         const date = new Date(timestamp[0]);
-        const year = date.getFullYear();
         date.setHours(0, 0, 0, 0);
-        if (date.getTime() === centralDate.getTime()) {
+        if (date.getTime() === targetDate.getTime()) {
             console.log('Found matching date at row ' + (index + 1));
             // skip the header row
             match = index + 1;
         }
     });
     return {
-        total_rows: parseInt(data.length,10),
+        total_rows: parseInt(data.length, 10),
         todays_row: match
     }
 }
@@ -97,10 +95,11 @@ exports.handler = async (event) => {
 
         } else {
 
-            // day mode: search the sheet for today's date
+            // day mode: search the sheet for target date (prior day by default)
             const data = await google.getSheetData(process.env.GOOGLE_SHEET_ID, process.env.GOOGLE_SHEET_RANGE);
-            const row_match = getToday(data).todays_row;
-            console.log('TODAY: Migrate today\'s entry : ' + row_match);
+            const dateOffset = (event && event.date_offset !== undefined) ? event.date_offset : -1;
+            const row_match = getToday(data, dateOffset).todays_row;
+            console.log('TODAY: Migrate target entry : ' + row_match);
             if( row_match == 0 ) {
                 console.error('... no matching date found in sheet');
             } else {
